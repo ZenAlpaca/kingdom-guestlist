@@ -335,6 +335,10 @@
     animation: slide-in 0.3s ease both;
   }
   .guest-entry .field { margin-bottom: 0.75rem; }
+  .notes-wrap { margin-top: 0.7rem; }
+  .notes-toggle { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; color: var(--muted); cursor: pointer; }
+  .notes-toggle input { width: 16px; height: 16px; accent-color: var(--gold); }
+  .notes-input { margin-top: 0.5rem; width: 100%; }
   .guest-entry .field:last-child { margin-bottom: 0; }
   .guest-num {
     font-size: 0.65rem;
@@ -1057,6 +1061,10 @@
         <label>Plus 1s</label>
         <input type="number" name="plusOnes_${id}" placeholder="0" min="0" max="10" value="0">
       </div>
+      <div class="notes-wrap">
+        <label class="notes-toggle"><input type="checkbox" onchange="toggleNotes(${id}, this.checked)"> Add notes?</label>
+        <input type="text" class="notes-input" name="notes_${id}" maxlength="150" placeholder="Anything we should know for this guest" style="display:none">
+      </div>
     `;
 
     list.appendChild(entry);
@@ -1134,8 +1142,23 @@
         <label>Plus 1s</label>
         <input type="number" name="plusOnes_${id}" placeholder="0" min="0" max="10" value="0">
       </div>
+      <div class="notes-wrap">
+        <label class="notes-toggle"><input type="checkbox" onchange="toggleNotes(${id}, this.checked)"> Add notes?</label>
+        <input type="text" class="notes-input" name="notes_${id}" maxlength="150" placeholder="Anything we should know for this guest" style="display:none">
+      </div>
     `;
     list.appendChild(entry);
+  }
+
+  function toggleNotes(id, on) {
+    const inp = document.querySelector(`.guest-entry[data-id="${id}"] .notes-input`);
+    if (!inp) return;
+    inp.style.display = on ? 'block' : 'none';
+    if (on) inp.focus(); else inp.value = '';
+  }
+
+  function escHtml(t) {
+    return String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
 
   function removeGuest(id) {
@@ -1168,7 +1191,9 @@
       const plus  = entry.querySelector(`[name="plusOnes_${id}"]`)?.value || '0';
       const secEl = entry.querySelector(`input[name="section_${id}"]:checked`);
       if (!secEl) missingSection = true;
-      if (first && last) guests.push({ id, firstName: first, lastName: last, plusOnes: plus, section: secEl?.value || '' });
+      const notesOn = entry.querySelector('.notes-wrap input[type=checkbox]')?.checked;
+      const notes   = notesOn ? (entry.querySelector(`[name="notes_${id}"]`)?.value.trim() || '') : '';
+      if (first && last) guests.push({ id, firstName: first, lastName: last, plusOnes: plus, section: secEl?.value || '', notes });
     });
     return { guests, missingSection };
   }
@@ -1200,7 +1225,7 @@
       plusTotal   += plus;
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td>${g.firstName} ${g.lastName}</td>
+        <td>${g.firstName} ${g.lastName}${g.notes ? `<div style="font-size:0.72rem;color:var(--muted);font-style:italic">${escHtml(g.notes)}</div>` : ''}</td>
         <td><span class="section-pill">${g.section}</span></td>
         <td>${plus > 0 ? '+' + plus : '—'}</td>
         <td><button class="edit-row-btn" type="button" onclick="jumpToGuest('${g.id}')">Edit</button></td>
