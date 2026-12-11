@@ -672,7 +672,7 @@
         <div class="role-card" onclick="selectRole('staff')">
           <div class="role-icon">🎟️</div>
           <div>
-            <div class="role-text-main">Staff / Guest / Investor </div>
+            <div class="role-text-main">Staff / Guest</div>
             <div class="role-text-sub">You are a staff member or a guest submitting a list. Access is limited to GA and MEZZ only.</div>
           </div>
           <div class="role-arrow">›</div>
@@ -806,10 +806,13 @@
   // =============================================
   //  CONFIGURATION — paste your Apps Script URL
   // =============================================
-  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwWFj8MI0aqwFO3jlTtyJErT8o7FVmDT940HWx8lD3LQW2yevHAJoMBjYCmcIVsy3ATLQ/exec';
+  const APPS_SCRIPT_URL = 'YOUR_APPS_SCRIPT_URL_HERE';
   // =============================================
 
-  if (APPS_SCRIPT_URL !== 'YOUR_APPS_SCRIPT_URL_HERE') {
+  const IS_LIVE = APPS_SCRIPT_URL.indexOf('script.google.com') !== -1;
+  let guestCount = 0;
+
+  if (IS_LIVE) {
     document.getElementById('config-banner').style.display = 'none';
   }
 
@@ -872,7 +875,7 @@
   const ROLE_LABELS = {
     support:   'Support DJ',
     headliner: 'Headliner',
-    staff:     'Staff / Guest / Investor'
+    staff:     'Staff / Guest'
   };
 
   // ── ROLE SELECTION ──
@@ -1248,13 +1251,14 @@
     const payload = {
       source,
       perfDate,
+      perfDateISO: document.getElementById('perfDatePicker').value,
       role: ROLE_LABELS[currentRole],
       guests,
       email: emailOn ? emailAddr : null,
       submittedAt: new Date().toISOString()
     };
 
-    if (APPS_SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL_HERE') {
+    if (!IS_LIVE) {
       setTimeout(showSuccess, 900);
       return;
     }
@@ -1285,15 +1289,14 @@
   function resetForm() {
     currentRole = null;
     guestCount  = 0;
+    const sb = document.getElementById('submitBtnBottom');
+    sb.disabled = false; sb.textContent = 'Confirm & Submit';
     document.getElementById('source').value = '';
     document.getElementById('guestsList').innerHTML = '';
     document.getElementById('emailToggle').checked = false;
     document.getElementById('emailInputWrap').classList.remove('visible');
     document.getElementById('emailAddr').value = '';
     setShowDate(getShowDate());
-    const btn = document.getElementById('submitBtnBottom');
-    btn.disabled = false;
-    btn.textContent = 'Confirm & Submit';
     document.getElementById('successScreen').style.display = 'none';
     document.getElementById('reviewScreen').style.display  = 'none';
     document.getElementById('guestForm').style.display     = 'none';
